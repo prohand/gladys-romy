@@ -1,6 +1,6 @@
 {
   "name": "gladys-romy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "ROMY robot vacuum integration for Gladys Assistant: local control, battery, suction mode.",
   "type": "module",

@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
 ### Added
 
 - First version of the ROMY integration, created from the Gladys JavaScript template.
@@ -29,4 +31,5 @@ the notes of the version's GitHub Release.
 
 - The example devices of the template (weather station, switch, light, plug, motion sensor, camera), the Open-Meteo driver and their manifest entries.
 
-[Unreleased]: https://github.com/prohand/gladys-romy/commits/main
+[Unreleased]: https://github.com/prohand/gladys-romy/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-romy/releases/tag/v1.1.0
