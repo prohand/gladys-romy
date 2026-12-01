@@ -4,176 +4,854 @@
   "name": "ROMY",
   "description": {
     "en": "ROMY robot vacuum: start, stop, return to dock, battery, suction mode",
-    "fr": "Intégration ROMY pour Gladys Assistant.",
-    "de": "ROMY-Integration für Gladys Assistant.",
-    "es": "Integración de ROMY para Gladys Assistant."
+    "fr": "Aspirateur robot ROMY en local : démarrage, arrêt, retour à la base, batterie, aspiration",
+    "de": "ROMY-Saugroboter lokal: Start, Stopp, zurück zur Station, Akku, Saugstufe",
+    "es": "Robot aspirador ROMY en local: iniciar, detener, volver a la base, batería, succión"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-romy:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-romy/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connect your ROMY",
+        "fr": "Connecter votre ROMY",
+        "de": "ROMY verbinden",
+        "es": "Conectar su ROMY"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Gladys drives the robot over your home network, without the cloud. Give the robot a fixed IP address in your router. If its local interface is locked, enter the 8-character password printed as a QR code on the label under the dust bin.",
+        "fr": "Gladys pilote le robot par votre réseau local, sans le cloud. Donnez-lui une adresse IP fixe dans votre box. Si son interface locale est verrouillée, saisissez le mot de passe de 8 caractères imprimé en QR code sur l’étiquette sous le bac à poussière.",
+        "de": "Gladys steuert den Roboter über Ihr Heimnetz, ohne Cloud. Geben Sie ihm im Router eine feste IP-Adresse. Ist seine lokale Schnittstelle gesperrt, geben Sie das 8-stellige Passwort ein, das als QR-Code auf dem Etikett unter dem Staubbehälter steht.",
+        "es": "Gladys controla el robot por su red local, sin la nube. Asígnele una dirección IP fija en su router. Si su interfaz local está bloqueada, introduzca la contraseña de 8 caracteres impresa como código QR en la etiqueta bajo el depósito de polvo."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.romyrobot.com/en-AT/romy-robot-interface-protocol",
+          "label": {
+            "en": "ROMY robot interface protocol",
+            "fr": "Protocole d’interface du robot ROMY",
+            "de": "Schnittstellenprotokoll des ROMY-Roboters",
+            "es": "Protocolo de interfaz del robot ROMY"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Robot IP address",
+        "fr": "Adresse IP du robot",
+        "de": "IP-Adresse des Roboters",
+        "es": "Dirección IP del robot"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "IP address or host name of the robot on your network. Add :port only if it uses a port other than 8080, 10009 or 80.",
+        "fr": "Adresse IP ou nom d’hôte du robot sur votre réseau. Ajoutez :port seulement s’il utilise un autre port que 8080, 10009 ou 80.",
+        "de": "IP-Adresse oder Hostname des Roboters in Ihrem Netz. Fügen Sie :port nur hinzu, wenn er einen anderen Port als 8080, 10009 oder 80 nutzt.",
+        "es": "Dirección IP o nombre de host del robot en su red. Añada :puerto solo si usa un puerto distinto de 8080, 10009 u 80."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Local interface password",
+        "fr": "Mot de passe de l’interface locale",
+        "de": "Passwort der lokalen Schnittstelle",
+        "es": "Contraseña de la interfaz local"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "description": {
+        "en": "8 characters, on the label under the dust bin. Leave empty if the local interface is already open.",
+        "fr": "8 caractères, sur l’étiquette sous le bac à poussière. Laissez vide si l’interface locale est déjà ouverte.",
+        "de": "8 Zeichen, auf dem Etikett unter dem Staubbehälter. Leer lassen, wenn die lokale Schnittstelle schon offen ist.",
+        "es": "8 caracteres, en la etiqueta bajo el depósito de polvo. Déjelo vacío si la interfaz local ya está abierta."
+      },
+      "required": false
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the robot state is read, in seconds.",
+        "fr": "Fréquence de lecture de l’état du robot, en secondes.",
+        "de": "Wie oft der Zustand des Roboters gelesen wird, in Sekunden.",
+        "es": "Frecuencia de lectura del estado del robot, en segundos."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 15,
+      "min": 5,
+      "max": 600
+    },
+    {
+      "key": "battery_low_threshold",
+      "type": "number",
+      "label": {
+        "en": "Low battery threshold (%)",
+        "fr": "Seuil de batterie faible (%)",
+        "de": "Schwelle für niedrigen Akku (%)",
+        "es": "Umbral de batería baja (%)"
+      },
+      "description": {
+        "en": "The \"Low battery\" scene trigger fires when the battery drops below this level.",
+        "fr": "Le déclencheur de scène « Batterie faible » se lance quand la batterie passe sous ce niveau.",
+        "de": "Der Szenen-Auslöser „Akku niedrig“ wird ausgelöst, wenn der Akku unter diesen Wert fällt.",
+        "es": "El disparador de escena «Batería baja» se activa cuando la batería baja de este nivel."
+      },
+      "required": false,
+      "default": 20,
+      "min": 0,
+      "max": 100
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "state_changed",
+      "label": {
+        "en": "ROMY state changed",
+        "fr": "État du ROMY modifié",
+        "de": "ROMY-Status geändert",
+        "es": "Estado del ROMY cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The robot started cleaning, went back to its dock, stopped, paused or needs help.",
+        "fr": "Le robot a commencé à nettoyer, est rentré à sa base, s’est arrêté, mis en pause ou a besoin d’aide.",
+        "de": "Der Roboter hat mit der Reinigung begonnen, ist zur Station gefahren, hat gestoppt, pausiert oder braucht Hilfe.",
+        "es": "El robot empezó a limpiar, volvió a su base, se detuvo, se pausó o necesita ayuda."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "key": "state",
+          "type": "multi_select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "idle",
+              "label": {
+                "en": "Idle",
+                "fr": "À l’arrêt",
+                "de": "Bereit",
+                "es": "En reposo"
+              }
+            },
+            {
+              "value": "cleaning",
+              "label": {
+                "en": "Cleaning",
+                "fr": "Nettoyage",
+                "de": "Reinigt",
+                "es": "Limpiando"
+              }
+            },
+            {
+              "value": "returning",
+              "label": {
+                "en": "Returning to dock",
+                "fr": "Retour à la base",
+                "de": "Fährt zur Station",
+                "es": "Volviendo a la base"
+              }
+            },
+            {
+              "value": "docked",
+              "label": {
+                "en": "Docked",
+                "fr": "Sur sa base",
+                "de": "In der Station",
+                "es": "En la base"
+              }
+            },
+            {
+              "value": "paused",
+              "label": {
+                "en": "Paused",
+                "fr": "En pause",
+                "de": "Pausiert",
+                "es": "En pausa"
+              }
+            },
+            {
+              "value": "error",
+              "label": {
+                "en": "Needs help",
+                "fr": "A besoin d’aide",
+                "de": "Braucht Hilfe",
+                "es": "Necesita ayuda"
+              }
+            }
+          ]
         },
         {
-          "key": "target",
+          "key": "previous_state",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Previous state",
+            "fr": "État précédent",
+            "de": "Vorheriger Status",
+            "es": "Estado anterior"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "idle",
+              "label": {
+                "en": "Idle",
+                "fr": "À l’arrêt",
+                "de": "Bereit",
+                "es": "En reposo"
+              }
+            },
+            {
+              "value": "cleaning",
+              "label": {
+                "en": "Cleaning",
+                "fr": "Nettoyage",
+                "de": "Reinigt",
+                "es": "Limpiando"
+              }
+            },
+            {
+              "value": "returning",
+              "label": {
+                "en": "Returning to dock",
+                "fr": "Retour à la base",
+                "de": "Fährt zur Station",
+                "es": "Volviendo a la base"
+              }
+            },
+            {
+              "value": "docked",
+              "label": {
+                "en": "Docked",
+                "fr": "Sur sa base",
+                "de": "In der Station",
+                "es": "En la base"
+              }
+            },
+            {
+              "value": "paused",
+              "label": {
+                "en": "Paused",
+                "fr": "En pause",
+                "de": "Pausiert",
+                "es": "En pausa"
+              }
+            },
+            {
+              "value": "error",
+              "label": {
+                "en": "Needs help",
+                "fr": "A besoin d’aide",
+                "de": "Braucht Hilfe",
+                "es": "Necesita ayuda"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "previous_state",
+          "type": "string",
+          "label": {
+            "en": "Previous state",
+            "fr": "État précédent",
+            "de": "Vorheriger Status",
+            "es": "Estado anterior"
+          }
+        },
+        {
+          "key": "battery",
+          "type": "number",
+          "label": {
+            "en": "Battery (%)",
+            "fr": "Batterie (%)",
+            "de": "Akku (%)",
+            "es": "Batería (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "cleaning_finished",
+      "label": {
+        "en": "Cleaning finished",
+        "fr": "Nettoyage terminé",
+        "de": "Reinigung beendet",
+        "es": "Limpieza terminada"
+      },
+      "description": {
+        "en": "The robot stopped cleaning: it is going back to its dock or waiting.",
+        "fr": "Le robot a fini de nettoyer : il rentre à sa base ou attend.",
+        "de": "Der Roboter hat die Reinigung beendet: Er fährt zur Station oder wartet.",
+        "es": "El robot terminó de limpiar: vuelve a su base o espera."
+      },
+      "variables": [
+        {
+          "key": "duration_minutes",
+          "type": "number",
+          "label": {
+            "en": "Duration (min)",
+            "fr": "Durée (min)",
+            "de": "Dauer (min)",
+            "es": "Duración (min)"
+          }
+        },
+        {
+          "key": "battery",
+          "type": "number",
+          "label": {
+            "en": "Battery (%)",
+            "fr": "Batterie (%)",
+            "de": "Akku (%)",
+            "es": "Batería (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "battery_low",
+      "label": {
+        "en": "Low battery",
+        "fr": "Batterie faible",
+        "de": "Akku niedrig",
+        "es": "Batería baja"
+      },
+      "description": {
+        "en": "The battery dropped below the threshold set in the configuration.",
+        "fr": "La batterie est passée sous le seuil réglé dans la configuration.",
+        "de": "Der Akku ist unter die in der Konfiguration eingestellte Schwelle gefallen.",
+        "es": "La batería bajó del umbral fijado en la configuración."
+      },
+      "variables": [
+        {
+          "key": "battery",
+          "type": "number",
+          "label": {
+            "en": "Battery (%)",
+            "fr": "Batterie (%)",
+            "de": "Akku (%)",
+            "es": "Batería (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "robot_alert",
+      "label": {
+        "en": "Robot alert",
+        "fr": "Alerte du robot",
+        "de": "Roboter-Warnung",
+        "es": "Alerta del robot"
+      },
+      "description": {
+        "en": "The robot needs help: stuck or lifted, dust bin removed, or water tank empty.",
+        "fr": "Le robot a besoin d’aide : bloqué ou soulevé, bac à poussière retiré ou réservoir d’eau vide.",
+        "de": "Der Roboter braucht Hilfe: festgefahren oder angehoben, Staubbehälter entfernt oder Wassertank leer.",
+        "es": "El robot necesita ayuda: atascado o levantado, depósito de polvo retirado o depósito de agua vacío."
+      },
+      "fields": [
+        {
+          "key": "alert",
+          "type": "multi_select",
+          "label": {
+            "en": "Alert",
+            "fr": "Alerte",
+            "de": "Warnung",
+            "es": "Alerta"
+          },
+          "options": [
+            {
+              "value": "error",
+              "label": {
+                "en": "Stuck or lifted",
+                "fr": "Bloqué ou soulevé",
+                "de": "Festgefahren oder angehoben",
+                "es": "Atascado o levantado"
+              }
+            },
+            {
+              "value": "dustbin_missing",
+              "label": {
+                "en": "Dust bin removed",
+                "fr": "Bac à poussière retiré",
+                "de": "Staubbehälter entfernt",
+                "es": "Depósito de polvo retirado"
+              }
+            },
+            {
+              "value": "water_tank_empty",
+              "label": {
+                "en": "Water tank empty",
+                "fr": "Réservoir d’eau vide",
+                "de": "Wassertank leer",
+                "es": "Depósito de agua vacío"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "alert",
+          "type": "string",
+          "label": {
+            "en": "Alert",
+            "fr": "Alerte",
+            "de": "Warnung",
+            "es": "Alerta"
+          }
+        },
+        {
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Mode reported by the robot",
+            "fr": "Mode indiqué par le robot",
+            "de": "Vom Roboter gemeldeter Modus",
+            "es": "Modo indicado por el robot"
+          }
+        }
+      ]
+    },
+    {
+      "key": "robot_unreachable",
+      "label": {
+        "en": "Robot unreachable",
+        "fr": "Robot injoignable",
+        "de": "Roboter nicht erreichbar",
+        "es": "Robot inaccesible"
+      },
+      "description": {
+        "en": "The robot stopped answering on the local network (switched off, out of Wi-Fi range, locked).",
+        "fr": "Le robot ne répond plus sur le réseau local (éteint, hors de portée du Wi-Fi, verrouillé).",
+        "de": "Der Roboter antwortet nicht mehr im lokalen Netz (aus, außer WLAN-Reichweite, gesperrt).",
+        "es": "El robot dejó de responder en la red local (apagado, fuera del alcance del Wi-Fi, bloqueado)."
+      },
+      "variables": [
+        {
+          "key": "reason",
+          "type": "string",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "start_cleaning",
+      "label": {
+        "en": "Start cleaning",
+        "fr": "Lancer le nettoyage",
+        "de": "Reinigung starten",
+        "es": "Iniciar la limpieza"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Start a cleaning run, or continue the paused one.",
+        "fr": "Lance un nettoyage, ou reprend celui en pause.",
+        "de": "Startet eine Reinigung oder setzt die pausierte fort.",
+        "es": "Inicia una limpieza o reanuda la que está en pausa."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
+          "key": "suction_mode",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Suction mode",
+            "fr": "Mode d’aspiration",
+            "de": "Saugstufe",
+            "es": "Modo de succión"
+          },
+          "required": false,
+          "default": "current",
+          "options": [
+            {
+              "value": "current",
+              "label": {
+                "en": "Keep the current mode",
+                "fr": "Garder le mode actuel",
+                "de": "Aktuelle Stufe behalten",
+                "es": "Mantener el modo actual"
+              }
+            },
+            {
+              "value": "default",
+              "label": {
+                "en": "Default",
+                "fr": "Par défaut",
+                "de": "Standard",
+                "es": "Predeterminado"
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "en": "Normal",
+                "fr": "Normal",
+                "de": "Normal",
+                "es": "Normal"
+              }
+            },
+            {
+              "value": "silent",
+              "label": {
+                "en": "Silent",
+                "fr": "Silencieux",
+                "de": "Leise",
+                "es": "Silencioso"
+              }
+            },
+            {
+              "value": "intensive",
+              "label": {
+                "en": "Intensive",
+                "fr": "Intensif",
+                "de": "Intensiv",
+                "es": "Intensivo"
+              }
+            },
+            {
+              "value": "super_silent",
+              "label": {
+                "en": "Super silent",
+                "fr": "Très silencieux",
+                "de": "Extra leise",
+                "es": "Muy silencioso"
+              }
+            },
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Fort",
+                "de": "Hoch",
+                "es": "Alto"
+              }
+            },
+            {
+              "value": "auto",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Auto",
+                "es": "Auto"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "started",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Started",
+            "fr": "Lancé",
+            "de": "Gestartet",
+            "es": "Iniciado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "stop_cleaning",
+      "label": {
+        "en": "Stop the robot",
+        "fr": "Arrêter le robot",
+        "de": "Roboter stoppen",
+        "es": "Detener el robot"
+      },
+      "description": {
+        "en": "Stop the robot where it is.",
+        "fr": "Arrête le robot là où il est.",
+        "de": "Stoppt den Roboter dort, wo er ist.",
+        "es": "Detiene el robot donde está."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "stopped",
+          "type": "boolean",
+          "label": {
+            "en": "Stopped",
+            "fr": "Arrêté",
+            "de": "Gestoppt",
+            "es": "Detenido"
+          }
+        }
+      ]
+    },
+    {
+      "key": "return_to_dock",
+      "label": {
+        "en": "Return to dock",
+        "fr": "Retour à la base",
+        "de": "Zurück zur Station",
+        "es": "Volver a la base"
+      },
+      "description": {
+        "en": "Send the robot back to its charging dock.",
+        "fr": "Renvoie le robot sur sa base de charge.",
+        "de": "Schickt den Roboter zurück zur Ladestation.",
+        "es": "Envía el robot de vuelta a su base de carga."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Order sent",
+            "fr": "Ordre envoyé",
+            "de": "Befehl gesendet",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_suction_mode",
+      "label": {
+        "en": "Set the suction mode",
+        "fr": "Régler l’aspiration",
+        "de": "Saugstufe einstellen",
+        "es": "Ajustar la succión"
+      },
+      "description": {
+        "en": "Change the suction power of the robot.",
+        "fr": "Change la puissance d’aspiration du robot.",
+        "de": "Ändert die Saugleistung des Roboters.",
+        "es": "Cambia la potencia de succión del robot."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "suction_mode",
+          "type": "select",
+          "label": {
+            "en": "Suction mode",
+            "fr": "Mode d’aspiration",
+            "de": "Saugstufe",
+            "es": "Modo de succión"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "default",
+              "label": {
+                "en": "Default",
+                "fr": "Par défaut",
+                "de": "Standard",
+                "es": "Predeterminado"
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "en": "Normal",
+                "fr": "Normal",
+                "de": "Normal",
+                "es": "Normal"
+              }
+            },
+            {
+              "value": "silent",
+              "label": {
+                "en": "Silent",
+                "fr": "Silencieux",
+                "de": "Leise",
+                "es": "Silencioso"
+              }
+            },
+            {
+              "value": "intensive",
+              "label": {
+                "en": "Intensive",
+                "fr": "Intensif",
+                "de": "Intensiv",
+                "es": "Intensivo"
+              }
+            },
+            {
+              "value": "super_silent",
+              "label": {
+                "en": "Super silent",
+                "fr": "Très silencieux",
+                "de": "Extra leise",
+                "es": "Muy silencioso"
+              }
+            },
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Fort",
+                "de": "Hoch",
+                "es": "Alto"
+              }
+            },
+            {
+              "value": "auto",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Auto",
+                "es": "Auto"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "suction_mode",
+          "type": "string",
+          "label": {
+            "en": "Suction mode",
+            "fr": "Mode d’aspiration",
+            "de": "Saugstufe",
+            "es": "Modo de succión"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_status",
+      "label": {
+        "en": "Read the robot state",
+        "fr": "Lire l’état du robot",
+        "de": "Roboterstatus lesen",
+        "es": "Leer el estado del robot"
+      },
+      "description": {
+        "en": "Read the robot now, to use its state and battery in the next actions.",
+        "fr": "Lit le robot maintenant, pour utiliser son état et sa batterie dans les actions suivantes.",
+        "de": "Liest den Roboter jetzt, um Status und Akku in den nächsten Aktionen zu nutzen.",
+        "es": "Lee el robot ahora, para usar su estado y batería en las acciones siguientes."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "reachable",
+          "type": "boolean",
+          "label": {
+            "en": "Reachable",
+            "fr": "Joignable",
+            "de": "Erreichbar",
+            "es": "Accesible"
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Status",
+            "es": "Estado"
+          }
+        },
+        {
+          "key": "battery",
+          "type": "number",
+          "label": {
+            "en": "Battery (%)",
+            "fr": "Batterie (%)",
+            "de": "Akku (%)",
+            "es": "Batería (%)"
+          }
+        },
+        {
+          "key": "charging",
+          "type": "boolean",
+          "label": {
+            "en": "Charging",
+            "fr": "En charge",
+            "de": "Lädt",
+            "es": "Cargando"
+          }
+        },
+        {
+          "key": "suction_mode",
+          "type": "string",
+          "label": {
+            "en": "Suction mode",
+            "fr": "Mode d’aspiration",
+            "de": "Saugstufe",
+            "es": "Modo de succión"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "romy_status",
+      "label": {
+        "en": "ROMY robot vacuum",
+        "fr": "Aspirateur ROMY",
+        "de": "ROMY-Saugroboter",
+        "es": "Robot aspirador ROMY"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Battery, state, suction mode and alerts, with start, stop and dock buttons.",
+        "fr": "Batterie, état, aspiration et alertes, avec boutons démarrer, arrêter et retour à la base.",
+        "de": "Akku, Status, Saugstufe und Warnungen, mit Tasten für Start, Stopp und Station.",
+        "es": "Batería, estado, succión y alertas, con botones de iniciar, detener y volver a la base."
+      },
+      "icon": "disc",
+      "action_timeout_seconds": 20
     }
   ]
 }
