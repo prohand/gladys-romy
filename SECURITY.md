@@ -22,6 +22,12 @@ Include, when you can:
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
 
+## What the integration handles
+
+The integration reaches your ROMY robot on the local network only. The password
+of the robot's local interface is stored in the Gladys configuration (secret
+field) and only sent to the robot itself; it never appears in the logs.
+
 ## Scope
 
 In scope: the code of this repository and the Docker image it publishes.

@@ -2,7 +2,7 @@
   "name": "gladys-romy",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "ROMY robot vacuum integration for Gladys Assistant: local control, battery, suction mode.",
   "type": "module",
   "main": "index.js",
   "scripts": {

@@ -1,73 +1,116 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
+import { ROMY_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { setup } from './support/setup.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const contentOf = async (gladys, language = 'en') => {
+  const ack = await gladys.fake.widgetGet(ROMY_STATUS_WIDGET, { settings: {}, language });
+  assert.equal(ack.success, true);
+  return ack.data.content;
+};
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
-
-test('the demo_status content is rendered exactly as sent', async () => {
+test('the content is rendered exactly as sent, with the battery as a live tile', async (t) => {
+  const { gladys, device, cleanup } = await setup();
+  t.after(cleanup);
+  const content = await contentOf(gladys);
   // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
-
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+  assert.deepEqual(validateWidgetContent(content), []);
+  const featureIds = device().features.map((feature) => feature.external_id);
+  const tiles = content.components.filter((c) => c.device_feature);
+  assert.equal(tiles.length, 1);
+  assert.ok(featureIds.includes(tiles[0].device_feature), 'a feature the integration publishes');
+  const status = content.components.find((c) => c.type === 'status');
+  assert.deepEqual(
+    status.items.map((item) => item.label.en),
+    ['State', 'Suction mode', 'Charging', 'Dust bin', 'Water tank', 'Connection'],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  assert.equal(status.items[0].value.fr, 'Sur sa base');
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
-});
-
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
+test('the unreachable and unconfigured contents are valid too', async (t) => {
+  const { gladys, romy, robot, cleanup } = await setup();
+  t.after(cleanup);
+  romy.online = false;
+  await robot.refresh();
+  const content = await contentOf(gladys);
+  assert.deepEqual(validateWidgetContent(content), []);
+  const status = content.components.find((c) => c.type === 'status');
+  assert.deepEqual(
+    status.items.map((item) => [item.label.en, item.color]),
+    [['Connection', 'danger']],
   );
+
+  const empty = await setup({ config: { host: '' } });
+  t.after(empty.cleanup);
+  const notConfigured = await contentOf(empty.gladys);
+  assert.deepEqual(validateWidgetContent(notConfigured), []);
+  assert.equal(notConfigured.components[0].type, 'text');
+});
+
+test('the buttons start, stop and dock the robot, with a toast in every language', async (t) => {
+  const { gladys, romy, cleanup } = await setup();
+  t.after(cleanup);
+  const buttons = (await contentOf(gladys)).components.filter((c) => c.type === 'button');
+  assert.deepEqual(
+    buttons.map((b) => b.action.key),
+    ['start', 'stop', 'dock', 'suction'],
+  );
+  for (const key of ['start', 'stop', 'dock']) {
+    const ack = await gladys.fake.widgetAction(ROMY_STATUS_WIDGET, key, {});
+    assert.equal(ack.success, true);
+    for (const lang of ['en', 'fr', 'de', 'es']) {
+      assert.ok(ack.data.message[lang]?.length <= 200, `${key}: toast.${lang}`);
+    }
+  }
+  assert.deepEqual(romy.commands(), [
+    'set/clean_start_or_continue?cleaning_parameter_set=1',
+    'set/stop',
+    'set/go_home',
+  ]);
+});
+
+test('the suction button opens a form pre-filled with the current mode', async (t) => {
+  const { gladys, romy, cleanup } = await setup();
+  t.after(cleanup);
+  const suction = (await contentOf(gladys)).components.find(
+    (c) => c.type === 'button' && c.action.key === 'suction',
+  );
+  assert.equal(suction.action.fields[0].default, 'normal');
+  const ack = await gladys.fake.widgetAction(
+    ROMY_STATUS_WIDGET,
+    'suction',
+    {},
+    {
+      values: { suction_mode: 'high' },
+    },
+  );
+  assert.equal(ack.data.message.en, 'Suction mode: High');
+  assert.deepEqual(romy.commands(), ['set/switch_cleaning_parameter_set?cleaning_parameter_set=5']);
+
+  // An older core relays the tap without the form.
+  const withoutForm = await gladys.fake.widgetAction(ROMY_STATUS_WIDGET, 'suction', {});
+  assert.equal(withoutForm.success, false);
+});
+
+test('an unknown widget action fails, so the user sees the error', async (t) => {
+  const { gladys, cleanup } = await setup();
+  t.after(cleanup);
+  const ack = await gladys.fake.widgetAction(ROMY_STATUS_WIDGET, 'unknown', {});
+  assert.equal(ack.success, false);
+  assert.match(ack.error, /Unknown widget action/);
+});
+
+test('a visible change of the robot nudges the widget', async (t) => {
+  const { gladys, romy, robot, cleanup } = await setup();
+  t.after(cleanup);
+  const before = gladys.fake.widgetRefreshes.length;
+  await robot.refresh();
+  assert.equal(gladys.fake.widgetRefreshes.length, before, 'nothing changed');
+  romy.status = { ...romy.status, battery_level: 79 };
+  await robot.refresh();
+  assert.equal(gladys.fake.widgetRefreshes.length, before + 1);
 });
 
 test('refreshWidgets nudges every widget', () => {
